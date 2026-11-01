@@ -20,6 +20,7 @@ public interface BillingService {
     TariffResponse createTariff(CreateTariffRequest request);
     TariffResponse updateTariff(UUID id, UpdateTariffRequest request);
     List<TariffResponse> getTariffs();
+    InvoicePreviewResponse previewInvoice(GenerateInvoiceRequest request);
     InvoiceResponse generateInvoice(GenerateInvoiceRequest request);
     Page<InvoiceResponse> getInvoices(InvoiceStatus status, Pageable pageable);
     List<InvoiceResponse> getMyInvoices();

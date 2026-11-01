@@ -30,5 +30,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID>, JpaSpec
 
     @Query(value = "select distinct i from Invoice i left join fetch i.items where i.id=:id")
     Optional<Invoice> findDetailedById(@Param("id") UUID id);
+
+    @Query("select coalesce(sum(i.totalAmount - i.paidAmount), 0) from Invoice i where i.user.id=:userId and i.status in (com.project.base_v1.enums.InvoiceStatus.ISSUED, com.project.base_v1.enums.InvoiceStatus.PARTIALLY_PAID, com.project.base_v1.enums.InvoiceStatus.OVERDUE)")
+    java.math.BigDecimal sumOutstandingByUserId(@Param("userId") UUID userId);
 }
 

@@ -25,6 +25,7 @@ export type Invoice = {
   subtotal: number; discount: number; fineAmount: number; totalAmount: number; paidAmount: number
   remainingAmount: number; status: InvoiceStatus; items: InvoiceItem[]
 }
+export type InvoicePreview = Omit<Invoice, 'id' | 'invoiceCode' | 'userId' | 'paidAmount' | 'remainingAmount' | 'status'>
 export type Payment = {
   id: string; paymentCode: string; invoiceId: string; invoiceCode: string; userId: string
   amount: number; method: 'CASH' | 'VNPAY'; status: PaymentStatus
@@ -81,6 +82,10 @@ export const billingService = {
   },
   async generateInvoice(payload: Record<string, unknown>) {
     const { data } = await api.post<{ data: Invoice }>('/invoices/generate', payload)
+    return data.data
+  },
+  async previewInvoice(payload: Record<string, unknown>) {
+    const { data } = await api.post<{ data: InvoicePreview }>('/invoices/preview', payload)
     return data.data
   },
   async payments() {

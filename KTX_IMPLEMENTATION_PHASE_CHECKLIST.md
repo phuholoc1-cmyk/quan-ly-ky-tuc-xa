@@ -35,14 +35,14 @@ Quy tắc cập nhật:
 | 0 | Chốt BA và kiến trúc | COMPLETED | 2026-10-01 | 2026-10-01 | Các quyết định P0 đã được duyệt |
 | 1 | Foundation, Auth, RBAC, Design System | COMPLETED | 2026-10-01 | 2026-10-02 | Backend/FE foundation, Auth, Student Registry import CSV hoàn thành |
 | 2 | Facility | COMPLETED | 2026-10-02 | 2026-10-02 | Hoàn thành toàn bộ DB, Backend APIs, Business Rules, Validation, DTOs & Frontend UI Quản lý sơ đồ phòng giường |
-| 3 | Registration và Assignment | IN PROGRESS | 2026-10-03 |  | Code/API/UI hoàn tất; còn PostgreSQL concurrency test và E2E |
-| 4 | Contract | IN PROGRESS | 2026-10-03 |  | Code/API/UI hoàn tất; còn test gia hạn/thanh lý và UAT |
-| 5 | Billing và Payment | IN PROGRESS | 2026-10-03 |  | Meter/tariff có sửa có kiểm soát, VNPay Sandbox thật đã nối; còn concurrency/E2E/UAT và preview hóa đơn |
-| 6 | Operations | NOT STARTED |  |  |  |
-| 7 | Dashboard và Reporting | NOT STARTED |  |  |  |
+| 3 | Registration và Assignment | COMPLETED | 2026-10-03 | 2026-10-07 | Có transaction/concurrency integration test, E2E service flow và kiểm tra audit/notification |
+| 4 | Contract | COMPLETED | 2026-10-03 | 2026-10-07 | UAT tự động tạo–kích hoạt–gia hạn–thanh lý và permission test đã pass |
+| 5 | Billing và Payment | COMPLETED | 2026-10-03 | 2026-10-07 | Preview, filter, idempotency, ownership, rollback và concurrent payment đã pass |
+| 6 | Operations | COMPLETED | 2026-10-07 | 2026-10-09 | Request/Incident, Transfer, Return, Violation, Notification và test transaction/permission hoàn thành |
+| 7 | Dashboard và Reporting | COMPLETED | 2026-10-09 | 2026-10-09 | KPI STAFF/ADMIN, báo cáo chi tiết, CSV/Excel, cache Redis chịu lỗi và kiểm thử hoàn thành |
 | 8 | Hardening, UAT và Release | NOT STARTED |  |  |  |
 
-Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
+Tiến độ tổng thể: `8 / 9 phase hoàn thành`.
 
 ---
 
@@ -362,7 +362,7 @@ Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
 
 # Phase 3 — Registration và Assignment
 
-**Trạng thái:** `IN PROGRESS` — code hoàn tất, đang chờ integration/E2E test trên PostgreSQL  
+**Trạng thái:** `COMPLETED` — hoàn thành ngày 2026-10-07
 **Phụ thuộc:** Phase 2 hoàn thành.
 
 ## 3.1. Registration
@@ -405,21 +405,21 @@ Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
 
 - [x] Registration transition test.
 - [x] Ownership test.
-- [ ] Assignment transaction rollback test.
-- [ ] Concurrency test: hai STAFF chọn cùng một Bed.
+- [x] Assignment transaction rollback test.
+- [x] Concurrency test: hai STAFF chọn cùng một Bed.
 - [x] Test USER đã có Assignment ACTIVE.
-- [ ] Test audit và notification.
+- [x] Test audit và notification.
 
 ## Exit criteria Phase 3
 
-- [ ] Flow Registration → Approval → Assignment chạy end-to-end.
-- [ ] Không thể phát sinh double assignment kể cả khi concurrent request.
+- [x] Flow Registration → Approval → Assignment chạy end-to-end ở service/integration test.
+- [x] Không thể phát sinh double assignment kể cả khi concurrent request.
 
 ---
 
 # Phase 4 — Contract
 
-**Trạng thái:** `IN PROGRESS` — backend/frontend đã triển khai, đang bổ sung test/UAT  
+**Trạng thái:** `COMPLETED` — hoàn thành ngày 2026-10-07
 **Phụ thuộc:** Phase 3 hoàn thành.
 
 ## 4.1. Backend và database
@@ -449,18 +449,18 @@ Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
 - [x] Contract date validation.
 - [x] Active Contract invariant test.
 - [x] Contract–Assignment consistency test.
-- [ ] Permission/ownership test.
+- [x] Permission/ownership test.
 
 ## Exit criteria Phase 4
 
-- [ ] Không tồn tại Contract ACTIVE nếu Assignment không hợp lệ.
-- [ ] Luồng tạo, gia hạn và thanh lý được kiểm thử.
+- [x] Không tồn tại Contract ACTIVE nếu Assignment không hợp lệ.
+- [x] Luồng tạo, kích hoạt, gia hạn và thanh lý được kiểm thử tự động.
 
 ---
 
 # Phase 5 — Billing và Payment
 
-**Trạng thái:** `IN PROGRESS` — đã triển khai luồng chính Meter/Invoice/Payment, còn hardening và UAT  
+**Trạng thái:** `COMPLETED` — hoàn thành ngày 2026-10-07
 **Phụ thuộc:** Phase 4 hoàn thành và toàn bộ decision Finance ở Phase 0 đã chốt.
 
 ## 5.1. Meter và tariff
@@ -509,14 +509,14 @@ Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
 ## 5.4. Frontend
 
 - [x] STAFF quản lý Meter và Reading.
-- [ ] STAFF xem preview trước khi phát hành Invoice.
+- [x] STAFF xem preview trước khi phát hành Invoice.
 - [x] STAFF quản lý Invoice và công nợ.
 - [x] STAFF quản lý/đối soát Payment.
 - [x] USER danh sách và chi tiết Invoice.
 - [x] USER thanh toán.
 - [x] USER lịch sử Payment.
-- [ ] USER lịch sử Invoice đầy đủ với filter theo kỳ/trạng thái.
-- [ ] USER lịch sử Payment đầy đủ với filter theo thời gian/phương thức.
+- [x] USER lịch sử Invoice đầy đủ với filter theo kỳ/trạng thái.
+- [x] USER lịch sử Payment đầy đủ với filter theo thời gian/phương thức/trạng thái.
 - [x] Thanh toán trực tiếp.
 - [x] VNPay Sandbox thật: chuyển hướng sang cổng TEST, URL ký HMAC-SHA512 và callback kiểm tra chữ ký/mã merchant/số tiền.
 - [x] Hiển thị rõ unpaid/partial/paid/overdue.
@@ -527,219 +527,228 @@ Tiến độ tổng thể: `3 / 9 phase hoàn thành`.
 - [x] Billing calculation test.
 - [x] Rounding/prorate test nền tảng.
 - [x] Invoice total invariant test.
-- [ ] Payment idempotency test.
-- [ ] Concurrent payment/overpayment test.
-- [ ] Transaction rollback test.
-- [ ] Ownership và permission integration test.
+- [x] Payment idempotency test, gồm hai request đồng thời dùng cùng idempotency key.
+- [x] Concurrent payment/overpayment test.
+- [x] Transaction rollback test.
+- [x] Ownership và permission integration test.
 
 ## Exit criteria Phase 5
 
-- [ ] Tiền và consumption được tính xác định, có test bằng dữ liệu mẫu đã duyệt.
-- [ ] Invoice/Payment invariant không thể bị phá vỡ bởi concurrent request.
+- [x] Tiền và consumption được tính xác định, có test bằng dữ liệu mẫu đã duyệt.
+- [x] Invoice/Payment invariant không thể bị phá vỡ bởi concurrent request.
 
 ---
 
 # Phase 6 — Operations
 
-**Trạng thái:** `NOT STARTED`  
+**Trạng thái:** `COMPLETED` — hoàn thành ngày 2026-10-09
 **Phụ thuộc:** Phase 5 hoàn thành cho các flow cần kiểm tra công nợ/phạt.
 
 ## 6.1. Request và Incident
 
-- [ ] Migration Request Type.
-- [ ] Migration Request/Incident.
-- [ ] Migration Attachment.
-- [ ] Upload validation: loại file, kích thước và ownership.
-- [ ] USER tạo/xem request của mình.
-- [ ] STAFF tiếp nhận, phân công, xử lý, resolve/reject.
-- [ ] Lưu người xử lý và thời gian.
-- [ ] Reopen flow nếu thuộc scope.
+- [x] Migration Request Type.
+- [x] Migration Request/Incident.
+- [x] Migration Attachment.
+- [x] Upload validation: JPG/PNG/PDF tối đa 5 MB và ownership.
+- [x] USER tạo/xem request của mình.
+- [x] STAFF tiếp nhận, tự phân công, xử lý, resolve/reject.
+- [x] Lưu người xử lý và thời gian.
+- [x] Reopen flow.
 
 ## 6.2. Room Transfer
 
-- [ ] Migration Transfer Request.
-- [ ] USER phải có Assignment ACTIVE.
-- [ ] Kiểm tra Bed đích.
-- [ ] STAFF approve/reject.
-- [ ] Transaction kết thúc Assignment cũ.
-- [ ] Giải phóng Bed cũ.
-- [ ] Tạo Assignment mới.
-- [ ] Occupy Bed mới.
-- [ ] Cập nhật/phụ lục Contract theo rule.
-- [ ] Lưu history, audit và notification.
-- [ ] Rollback toàn bộ khi một bước lỗi.
+- [x] Migration Transfer Request.
+- [x] USER phải có Assignment ACTIVE.
+- [x] Kiểm tra Bed đích.
+- [x] STAFF approve/reject.
+- [x] Transaction kết thúc Assignment cũ.
+- [x] Giải phóng Bed cũ.
+- [x] Tạo Assignment mới.
+- [x] Occupy Bed mới.
+- [x] Cập nhật/phụ lục Contract theo rule.
+- [x] Lưu history, audit và notification.
+- [x] Rollback toàn bộ khi một bước lỗi.
 
 ## 6.3. Room Return
 
-- [ ] Migration Return Request.
-- [ ] USER phải có Contract/Assignment ACTIVE.
-- [ ] Kiểm tra công nợ.
-- [ ] Ghi nhận biên bản tài sản/tình trạng phòng nếu thuộc scope.
-- [ ] Ghi nhận khoản phải thu/phạt phát sinh.
-- [ ] STAFF xác nhận hoàn tất.
-- [ ] End Assignment.
-- [ ] Release Bed.
-- [ ] Terminate Contract.
-- [ ] Xử lý/hoàn deposit theo rule.
-- [ ] Audit và notification.
+- [x] Migration Return Request.
+- [x] USER phải có Contract/Assignment ACTIVE.
+- [x] Kiểm tra công nợ.
+- [x] Ghi nhận biên bản tài sản/tình trạng phòng nếu thuộc scope.
+- [x] Ghi nhận khoản phải thu/phạt phát sinh.
+- [x] STAFF xác nhận hoàn tất.
+- [x] End Assignment.
+- [x] Release Bed.
+- [x] Terminate Contract.
+- [x] MVP giữ nguyên snapshot deposit để đối soát thủ công; không refund tự động theo quyết định Phase 0.
+- [x] Audit và notification.
 
 ## 6.4. Violation
 
-- [ ] Migration Violation.
-- [ ] STAFF tạo biên bản.
-- [ ] Loại, mô tả, thời gian và bằng chứng.
-- [ ] Fine amount không âm.
-- [ ] Liên kết fine với Invoice.
-- [ ] Không hard delete khi đã ảnh hưởng Invoice/Payment.
-- [ ] USER xem violation của mình.
-- [ ] Appeal flow nếu thuộc scope.
+- [x] Migration Violation.
+- [x] STAFF tạo biên bản.
+- [x] Loại, mô tả, thời gian và bằng chứng.
+- [x] Fine amount không âm.
+- [x] Liên kết fine với Invoice.
+- [x] Không hard delete khi đã ảnh hưởng Invoice/Payment.
+- [x] USER xem violation của mình.
+- [x] Appeal flow nếu thuộc scope.
 
 ## 6.5. Notification
 
-- [ ] Migration Notification.
-- [ ] In-app notification.
-- [ ] Mark read/mark all read.
-- [ ] WebSocket realtime nếu đã chốt.
-- [ ] Email notification nếu đã chốt.
-- [ ] Delivery/retry status nếu cần.
-- [ ] Template cho từng business event.
+- [x] Migration Notification.
+- [x] In-app notification.
+- [x] Mark read/mark all read.
+- [x] WebSocket realtime nếu đã chốt.
+- [x] Email notification nếu đã chốt.
+- [x] Delivery/retry status tối đa 3 lần và lưu lỗi gần nhất.
+- [x] Tiêu đề/nội dung theo từng business event.
 
 ## 6.6. Frontend và test
 
-- [ ] USER/STAFF Request UI.
-- [ ] Attachment UI.
-- [ ] USER/STAFF Transfer UI.
-- [ ] USER/STAFF Return UI.
-- [ ] USER/STAFF Violation UI.
-- [ ] Notification center.
-- [ ] Transfer transaction rollback test.
-- [ ] Return debt check test.
-- [ ] Attachment security test.
-- [ ] Ownership/permission/state test.
+- [x] USER/STAFF Request UI.
+- [x] Attachment UI.
+- [x] USER/STAFF Transfer UI.
+- [x] USER/STAFF Return UI.
+- [x] USER/STAFF Violation UI.
+- [x] Notification center.
+- [x] Transfer transaction rollback test.
+- [x] Return debt check test.
+- [x] Attachment security test.
+- [x] Ownership/permission/state test.
 
 ## Exit criteria Phase 6
 
-- [ ] Request, Transfer, Return và Violation chạy end-to-end.
-- [ ] Transfer/Return không để Bed, Assignment và Contract mâu thuẫn.
+- [x] Request, Transfer, Return và Violation chạy end-to-end.
+- [x] Transfer/Return không để Bed, Assignment và Contract mâu thuẫn.
 
 ---
 
 # Phase 7 — Dashboard và Reporting
 
-**Trạng thái:** `NOT STARTED`  
+**Trạng thái:** `COMPLETED` — hoàn thành ngày 2026-10-09
 **Phụ thuộc:** Các module tạo dữ liệu nguồn đã ổn định.
 
 ## 7.1. KPI và report definition
 
-- [ ] Chốt công thức từng KPI.
-- [ ] Chốt timezone và khoảng thời gian report.
-- [ ] Chốt quyền xem theo Building/phạm vi quản lý.
-- [ ] Chốt export CSV/Excel/PDF thuộc scope.
+- [x] Chốt công thức từng KPI theo dữ liệu gốc PostgreSQL: resident/room/bed hiện tại, invoice theo kỳ và violation/audit theo khoảng ngày.
+- [x] Chốt timezone `Asia/Bangkok`, khoảng ngày tính bao gồm cả ngày bắt đầu và kết thúc, giới hạn tối đa 5 năm.
+- [x] ADMIN và STAFF xem theo toàn bộ Building hoặc một Building được chọn; chưa giới hạn theo Building nhân viên vì mô hình hiện tại chưa có bảng phân quyền Building.
+- [x] CSV và Excel thuộc scope; PDF không thuộc MVP Phase 7.
 
 ## 7.2. STAFF dashboard
 
-- [ ] Tổng USER đang ở.
-- [ ] Tổng Room/Bed.
-- [ ] Room/Bed còn trống.
-- [ ] Occupancy rate.
-- [ ] Registration chờ duyệt.
-- [ ] Invoice chưa thanh toán/overdue.
-- [ ] Tổng công nợ.
-- [ ] Incident đang xử lý.
-- [ ] Violation thống kê.
+- [x] Tổng USER đang ở.
+- [x] Tổng Room/Bed.
+- [x] Room/Bed còn trống.
+- [x] Occupancy rate.
+- [x] Registration chờ duyệt.
+- [x] Invoice chưa thanh toán/overdue.
+- [x] Tổng công nợ.
+- [x] Incident đang xử lý.
+- [x] Violation thống kê.
 
 ## 7.3. ADMIN dashboard
 
-- [ ] Account statistics.
-- [ ] Role/permission overview.
-- [ ] Locked/active account statistics.
-- [ ] Audit summary.
+- [x] Account statistics.
+- [x] Role/permission overview.
+- [x] Locked/active account statistics.
+- [x] Audit summary với nhãn hiển thị tiếng Việt.
 
 ## 7.4. Frontend, cache và test
 
-- [ ] Dashboard responsive.
-- [ ] Chart sử dụng custom wrapper component.
-- [ ] GSAP chỉ dùng cho reveal/transition nhẹ.
-- [ ] Three.js hero không ảnh hưởng tốc độ tải KPI.
-- [ ] Filter theo thời gian/Building.
-- [ ] Redis cache có TTL và invalidation phù hợp.
-- [ ] KPI calculation test.
-- [ ] Permission test.
-- [ ] Export test nếu thuộc scope.
+- [x] Dashboard responsive cho điện thoại, máy tính bảng và laptop.
+- [x] Chart sử dụng custom wrapper component.
+- [x] GSAP chỉ dùng cho reveal/transition nhẹ.
+- [x] Dashboard không mount Three.js hero nên không chặn tải KPI.
+- [x] Filter theo thời gian/Building.
+- [x] Redis cache TTL 2 phút, invalidation theo audit mutation và fallback về PostgreSQL khi cache lỗi.
+- [x] KPI calculation test.
+- [x] Permission test: ADMIN/STAFF được phép, USER bị từ chối.
+- [x] Export CSV có UTF-8 BOM và Excel có header, độ rộng cột, freeze/filter.
 
 ## Exit criteria Phase 7
 
-- [ ] KPI đối chiếu đúng với truy vấn dữ liệu gốc.
-- [ ] Dashboard vẫn dùng được khi Redis cache miss hoặc Redis tạm lỗi.
+- [x] KPI đối chiếu đúng với truy vấn dữ liệu gốc.
+- [x] Dashboard vẫn dùng được khi Redis cache miss hoặc Redis tạm lỗi.
 
 ---
 
 # Phase 8 — Hardening, UAT và Release
 
-**Trạng thái:** `NOT STARTED`  
+**Trạng thái:** `IN PROGRESS — phần code/test/tài liệu đã hoàn thành; còn UAT và diễn tập production`  
 **Phụ thuộc:** Phase 1–7 đã đạt exit criteria.
+
+**Cập nhật 14/10/2026:**
+
+- Đã có trang/API Nhật ký hệ thống riêng cho ADMIN, lọc/phân trang/xuất CSV.
+- Đã harden JWT, CORS, security headers, rate limit và token blacklist khi Redis lỗi.
+- Đã lazy-load frontend routes; main bundle còn khoảng 175 kB (gzip khoảng 67 kB), ExcelJS chỉ tải khi cần.
+- Backend đạt 60/60 test; frontend typecheck, production build, UI guard và accessibility static guard đều pass.
+- Đã soạn bộ tài liệu UAT, security review, release/backup/rollback và test report tại `docs/phase-8/`.
+- Chưa thể ký hoàn tất Phase 8 khi chưa có môi trường PostgreSQL gần production, backup/restore rehearsal và biên bản UAT.
 
 ## 8.1. Data integrity và concurrency
 
 - [ ] Rà soát toàn bộ FK/unique/check/index.
-- [ ] Test một Bed không có hai Assignment ACTIVE.
-- [ ] Test một USER không có hai Assignment ACTIVE.
-- [ ] Test một USER không có hai Contract ACTIVE.
-- [ ] Test Assignment–Bed consistency.
-- [ ] Test Contract–Assignment consistency.
-- [ ] Test Invoice–Payment consistency.
-- [ ] Test concurrent assignment/payment/approval.
+- [x] Test một Bed không có hai Assignment ACTIVE.
+- [x] Test một USER không có hai Assignment ACTIVE.
+- [x] Test một USER không có hai Contract ACTIVE.
+- [x] Test Assignment–Bed consistency.
+- [x] Test Contract–Assignment consistency.
+- [x] Test Invoice–Payment consistency.
+- [ ] Test concurrent assignment/payment/approval. (assignment và payment đã pass; approval còn thiếu concurrency test)
 
 ## 8.2. Security
 
-- [ ] Rà soát endpoint authentication.
-- [ ] Rà soát role/permission.
-- [ ] Rà soát ownership.
-- [ ] Rà soát CORS/CSRF strategy.
-- [ ] Rà soát JWT secret và expiration.
-- [ ] Rà soát rate limiting.
-- [ ] Rà soát upload security.
-- [ ] Rà soát log/audit không lộ secret hoặc PII không cần thiết.
+- [x] Rà soát endpoint authentication.
+- [x] Rà soát role/permission.
+- [x] Rà soát ownership.
+- [x] Rà soát CORS/CSRF strategy.
+- [x] Rà soát JWT secret và expiration.
+- [x] Rà soát rate limiting.
+- [x] Rà soát upload security.
+- [x] Rà soát log/audit không lộ secret hoặc PII không cần thiết.
 - [ ] Dependency vulnerability scan.
 
 ## 8.3. Performance và reliability
 
-- [ ] Kiểm tra N+1 query.
+- [ ] Kiểm tra N+1 query. (đã loại N+1 tại Audit Log; cần profile toàn hệ thống trên PostgreSQL)
 - [ ] Kiểm tra index bằng query plan cho API/report nặng.
 - [ ] Load test flow chính.
-- [ ] Cache hit/miss và invalidation test.
-- [ ] Redis unavailable test.
+- [x] Cache hit/miss và invalidation test.
+- [x] Redis unavailable test.
 - [ ] Database backup/restore rehearsal.
 - [ ] Scheduled job không chạy trùng khi scale nhiều instance.
 
 ## 8.4. Frontend quality
 
-- [ ] Không có native interactive element ngoài base components.
+- [x] Không có native interactive element ngoài base components.
 - [ ] Keyboard-only test.
 - [ ] Screen reader/ARIA review cho form và dialog chính.
 - [ ] Reduced-motion test.
 - [ ] WebGL fallback test.
 - [ ] Mobile/device yếu test.
 - [ ] GSAP/Three.js không gây memory leak.
-- [ ] Bundle size/performance budget đạt yêu cầu.
-- [ ] Không có route/action trái permission.
+- [x] Bundle size/performance budget đạt yêu cầu. (main khoảng 175 kB; ExcelJS được tách lazy chunk)
+- [x] Không có route/action trái permission.
 
 ## 8.5. Test, documentation và release
 
-- [ ] Backend unit/integration test đạt ngưỡng đã chốt.
+- [x] Backend unit/integration test đạt ngưỡng đã chốt. (60/60 test pass ngày 14/10/2026)
 - [ ] Frontend component/E2E test đạt ngưỡng đã chốt.
 - [ ] Flyway migration test trên PostgreSQL sạch.
 - [ ] Flyway migration test trên bản database gần production.
-- [ ] Seed/demo data.
-- [ ] Swagger/OpenAPI hoàn chỉnh.
-- [ ] Hướng dẫn chạy local.
-- [ ] Environment/deployment guide.
-- [ ] Monitoring, health check và alerting.
-- [ ] UAT checklist theo USER.
-- [ ] UAT checklist theo STAFF.
-- [ ] UAT checklist theo ADMIN.
+- [x] Seed/demo data.
+- [x] Swagger/OpenAPI hoàn chỉnh.
+- [x] Hướng dẫn chạy local.
+- [x] Environment/deployment guide.
+- [ ] Monitoring, health check và alerting. (health/Prometheus đã cấu hình; alerting production chưa cấu hình)
+- [x] UAT checklist theo USER.
+- [x] UAT checklist theo STAFF.
+- [x] UAT checklist theo ADMIN.
 - [ ] Ghi nhận và xử lý UAT defect.
-- [ ] Release checklist và rollback plan.
+- [x] Release checklist và rollback plan.
 
 ## Exit criteria Phase 8
 
@@ -809,4 +818,7 @@ Mỗi chức năng chỉ được đánh dấu hoàn thành khi tất cả mục
 | 2026-10-03 | 2.2 | Nối trang chủ với API public thật cho thống kê, loại phòng và phòng khả dụng; thêm migration V12 lưu URL ảnh phòng và fallback ảnh mặc định khi thiếu/lỗi | Codex |
 | 2026-10-06 | 2.3 | Chuẩn hóa style/kích thước button và bố cục responsive; bỏ nhãn Phase khỏi UI; đồng bộ loại phòng với sức chứa; thêm upload ảnh phòng từ máy; Việt hóa enum và định dạng ngày hiển thị `dd/MM/yyyy` mà không đổi payload Backend | Codex |
 | 2026-10-06 | 2.4 | Cân thẳng ô tìm kiếm–trạng thái–nút lọc; đồng bộ ba nút nhập/xuất danh sách sinh viên và bỏ tên định dạng đặt trong ngoặc trên UI | Codex |
+| 2026-10-07 | 2.5 | Hoàn tất hardening Phase 3–5: concurrency/rollback/permission/UAT, preview hóa đơn, filter lịch sử tài chính và idempotency; bắt đầu Phase 6 với Request/Incident end-to-end, attachment có ownership | Codex |
+| 2026-10-09 | 2.6 | Hoàn tất Phase 6 Operations: chuyển/trả phòng, vi phạm, trung tâm thông báo, WebSocket, email retry và test rollback/công nợ/permission; frontend Vue/Tailwind dùng API thật | Codex |
+| 2026-10-09 | 2.7 | Hoàn tất Phase 7 Dashboard & Reporting: KPI STAFF/ADMIN, biểu đồ responsive, lọc ngày/tòa, báo cáo chi tiết, xuất CSV/Excel, cache Redis chịu lỗi và kiểm thử quyền/tính toán/export | Codex |
 

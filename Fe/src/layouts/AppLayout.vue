@@ -75,6 +75,15 @@ async function handleLogout() {
         <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/my-billing">
           Hóa đơn & thanh toán
         </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/requests">
+          Yêu cầu & sự cố
+        </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/operations">
+          Chuyển, trả phòng & vi phạm
+        </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/notifications">
+          Thông báo
+        </RouterLink>
         <div class="app-nav__divider" />
         <RouterLink class="app-nav__link" to="/">Trang chủ KTX</RouterLink>
       </nav>
@@ -95,8 +104,23 @@ async function handleLogout() {
         <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/contracts">
           Hợp đồng nội trú
         </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/electricity">
+          Quản lý điện nước
+        </RouterLink>
         <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/billing">
           Hóa đơn & Dịch vụ
+        </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/requests">
+          Yêu cầu & sự cố
+        </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/operations">
+          Vận hành nội trú
+        </RouterLink>
+        <RouterLink class="app-nav__link" active-class="app-nav__link--active" to="/notifications">
+          Thông báo
+        </RouterLink>
+        <RouterLink v-if="auth.role === 'ADMIN'" class="app-nav__link" active-class="app-nav__link--active" to="/audit-logs">
+          Nhật ký hệ thống
         </RouterLink>
 
         <div class="app-nav__divider" />

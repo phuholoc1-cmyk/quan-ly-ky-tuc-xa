@@ -9,6 +9,8 @@ Hệ thống quản lý ký túc xá thông minh, tích hợp quản trị phòn
 👉 Xem hướng dẫn chi tiết từng bước cho người mới (kéo code, cài đặt môi trường, cấu hình và chạy cả Backend & Frontend) tại:
 **[📖 Hướng Dẫn Chạy Dự Án (readmepull.md)](./readmepull.md)**
 
+Checklist hardening, UAT, backup/deploy/rollback: **[Tài liệu Phase 8](./docs/phase-8/README.md)**.
+
 ---
 
 ## 🛠️ Công Nghệ Sử Dụng

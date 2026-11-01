@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiErrorMessage } from '@/utils/apiError'
 import { ref, computed, onMounted, watch } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -223,7 +224,7 @@ async function loadFacilityData() {
     floors.value = []
     rooms.value = []
     allRooms.value = []
-    toast.error('Không thể tải dữ liệu cơ sở vật chất từ máy chủ. Vui lòng kiểm tra backend.', 'Lỗi dữ liệu')
+    toast.error(apiErrorMessage(err, 'Chưa tải được dữ liệu phòng và tòa nhà. Hãy thử tải lại sau.'), 'Chưa tải được dữ liệu')
   } finally {
     loading.value = false
   }
@@ -245,7 +246,7 @@ async function loadFloorsForSelectedBuilding() {
     floors.value = []
     rooms.value = []
     selectedFloorId.value = ''
-    toast.error(err.response?.data?.error?.message || 'Không thể tải danh sách tầng.')
+    toast.error(apiErrorMessage(err, 'Chưa tải được danh sách tầng. Hãy thử lại sau.'))
   }
 }
 
@@ -259,7 +260,7 @@ async function loadRoomsForSelectedFloor() {
     rooms.value = res?.data ?? []
   } catch (err: any) {
     rooms.value = []
-    toast.error(err.response?.data?.error?.message || 'Không thể tải danh sách phòng của tầng.')
+    toast.error(apiErrorMessage(err, 'Chưa tải được danh sách phòng của tầng. Hãy thử lại sau.'))
   }
 }
 
@@ -276,7 +277,7 @@ async function loadAllRooms() {
     allRooms.value = res?.data?.content ?? []
   } catch (err: any) {
     allRooms.value = []
-    toast.error(err.response?.data?.error?.message || 'Không thể tải danh sách phòng.')
+    toast.error(apiErrorMessage(err, 'Chưa tải được danh sách phòng. Hãy thử lại sau.'))
   }
 }
 
@@ -290,7 +291,7 @@ async function openRoomDetails(room: Room) {
     roomBeds.value = res?.data ?? []
   } catch (err: any) {
     roomBeds.value = []
-    toast.error(err.response?.data?.error?.message || 'Không thể tải danh sách giường.')
+    toast.error(apiErrorMessage(err, 'Chưa tải được danh sách giường. Hãy thử lại sau.'))
   } finally {
     bedsLoading.value = false
   }
@@ -309,7 +310,7 @@ async function toggleBedStatus(bed: Bed) {
     bed.isUsable = newStatus === 'AVAILABLE'
     toast.success(`Đã cập nhật trạng thái giường ${bed.bedNumber} thành ${newStatus === 'AVAILABLE' ? 'Sẵn sàng' : 'Bảo trì'}.`)
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Không thể cập nhật trạng thái giường.')
+    toast.error(apiErrorMessage(err, 'Chưa đổi được trạng thái giường. Hãy thử lại sau.'))
   }
 }
 
@@ -319,7 +320,7 @@ async function toggleRoomStatus(room: Room, newStatus: 'AVAILABLE' | 'MAINTENANC
     room.status = newStatus
     toast.success(`Đã cập nhật trạng thái phòng ${room.roomNumber} thành ${getRoomStatusBadge(newStatus).text}.`)
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Không thể cập nhật trạng thái phòng.')
+    toast.error(apiErrorMessage(err, 'Chưa đổi được trạng thái phòng. Hãy thử lại sau.'))
   }
 }
 
@@ -340,7 +341,7 @@ async function handleCreateBuilding() {
     showAddBuildingModal.value = false
     buildingForm.value = { code: '', name: '', address: '', genderType: 'MALE', totalFloors: '5', description: '' }
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Có lỗi xảy ra khi tạo tòa nhà.')
+    toast.error(apiErrorMessage(err, 'Chưa tạo được tòa nhà. Hãy thử lại sau.'))
   } finally {
     modalLoading.value = false
   }
@@ -398,7 +399,7 @@ async function handleCreateFloor() {
     floorForm.value = { floorNumber: String(floors.value.length + 1), name: '', status: 'ACTIVE' }
     toast.success('Đã thêm tầng bằng dữ liệu thật.')
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Không thể tạo tầng.')
+    toast.error(apiErrorMessage(err, 'Chưa tạo được tầng. Hãy thử lại sau.'))
   } finally {
     modalLoading.value = false
   }
@@ -437,7 +438,7 @@ async function handleCreateRoom() {
     if (roomImagePreview.value) URL.revokeObjectURL(roomImagePreview.value)
     roomImagePreview.value = ''
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Có lỗi khi tạo phòng.')
+    toast.error(apiErrorMessage(err, 'Chưa tạo được phòng. Hãy thử lại sau.'))
   } finally {
     modalLoading.value = false
   }
@@ -503,7 +504,7 @@ async function handleSavePolicy() {
     toast.success(editingPolicyId.value ? 'Đã cập nhật chính sách giá.' : 'Đã thêm chính sách giá mới.')
     resetPolicyForm()
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Không thể lưu chính sách giá.')
+    toast.error(apiErrorMessage(err, 'Chưa lưu được bảng giá. Hãy thử lại sau.'))
   } finally {
     modalLoading.value = false
   }
@@ -521,7 +522,7 @@ async function togglePolicy(policy: PricePolicy) {
     policy.isActive = !policy.isActive
     toast.success(policy.isActive ? 'Đã áp dụng lại chính sách giá.' : 'Đã ngừng áp dụng chính sách giá.')
   } catch (err: any) {
-    toast.error(err.response?.data?.error?.message || 'Không thể đổi trạng thái chính sách giá.')
+    toast.error(apiErrorMessage(err, 'Chưa đổi được trạng thái bảng giá. Hãy thử lại sau.'))
   }
 }
 
@@ -1035,8 +1036,8 @@ onMounted(() => {
         title="Thêm Tòa Nhà Ký Túc Xá Mới"
       >
         <div class="form-grid">
-          <BaseField id="bld-code" v-model="buildingForm.code" label="Mã tòa nhà (VD: D, E)" required />
-          <BaseField id="bld-name" v-model="buildingForm.name" label="Tên tòa nhà (VD: Tòa D - Cao học)" required />
+          <BaseField id="bld-code" v-model="buildingForm.code" label="Mã tòa nhà" sample-value="Ví dụ: D" required />
+          <BaseField id="bld-name" v-model="buildingForm.name" label="Tên tòa nhà" sample-value="Ví dụ: Tòa D - Cao học" required />
           <div class="field-item">
             <BaseLabel for-id="bld-gender" required>Loại đối tượng</BaseLabel>
             <BaseSelect
@@ -1056,8 +1057,8 @@ onMounted(() => {
             label="Số tầng"
             required
           />
-          <BaseField id="bld-address" v-model="buildingForm.address" label="Địa chỉ tòa nhà" />
-          <BaseField id="bld-desc" v-model="buildingForm.description" label="Mô tả" />
+          <BaseField id="bld-address" v-model="buildingForm.address" label="Địa chỉ tòa nhà" sample-value="Ví dụ: 144 Xuân Thủy, Cầu Giấy, Hà Nội" />
+          <BaseField id="bld-desc" v-model="buildingForm.description" label="Mô tả" sample-value="Ví dụ: Khu phòng tiêu chuẩn dành cho sinh viên" />
         </div>
 
         <template #footer>
@@ -1074,7 +1075,7 @@ onMounted(() => {
       <BaseModal v-model="showAddFloorModal" title="Thêm Tầng Cho Tòa Nhà">
         <div class="form-grid">
           <BaseField id="floor-number" v-model="floorForm.floorNumber" type="number" label="Số tầng" required />
-          <BaseField id="floor-name" v-model="floorForm.name" label="Tên tầng" placeholder="Ví dụ: Tầng 1" />
+          <BaseField id="floor-name" v-model="floorForm.name" label="Tên tầng" sample-value="Ví dụ: Tầng 1" />
         </div>
         <template #footer>
           <div class="action-buttons">
@@ -1090,7 +1091,7 @@ onMounted(() => {
         :title="`Thêm phòng vào ${floors.find((floor) => floor.id === selectedFloorId)?.name || 'tầng đã chọn'}`"
       >
         <div class="form-grid">
-          <BaseField id="rm-no" v-model="roomForm.roomNumber" label="Số phòng (VD: 201, 305)" required />
+          <BaseField id="rm-no" v-model="roomForm.roomNumber" label="Số phòng" sample-value="Ví dụ: 201" required />
           <div class="field-item">
             <BaseLabel for-id="rm-type" required>Loại phòng</BaseLabel>
             <BaseSelect
@@ -1133,7 +1134,7 @@ onMounted(() => {
             />
             <img v-if="roomImagePreview" class="room-image-preview" :src="roomImagePreview" alt="Ảnh phòng đã chọn" />
           </div>
-          <BaseField id="rm-desc" v-model="roomForm.description" label="Mô tả tiện nghi phòng" />
+          <BaseField id="rm-desc" v-model="roomForm.description" label="Mô tả tiện nghi phòng" sample-value="Ví dụ: Điều hòa, bàn học và tủ cá nhân" />
         </div>
 
         <template #footer>
@@ -1152,7 +1153,7 @@ onMounted(() => {
         :title="editingPolicyId ? 'Sửa Chính Sách Giá Phòng' : 'Thêm Chính Sách Giá Phòng'"
       >
         <div class="form-grid">
-          <BaseField id="policy-name" v-model="policyForm.name" label="Tên chính sách" required />
+          <BaseField id="policy-name" v-model="policyForm.name" label="Tên chính sách" sample-value="Ví dụ: Giá phòng tiêu chuẩn năm 2026" required />
           <div class="field-item">
             <BaseLabel for-id="policy-room-type" required>Loại phòng</BaseLabel>
             <BaseSelect
@@ -1173,7 +1174,7 @@ onMounted(() => {
             <p id="policy-effective-from" class="policy-static-value">{{ formatDateVi(policyForm.effectiveFrom) }}</p>
           </div>
           <BaseField id="policy-to" v-model="policyForm.effectiveTo" type="date" label="Hiệu lực đến (không bắt buộc)" />
-          <BaseField id="policy-description" v-model="policyForm.description" label="Mô tả" />
+          <BaseField id="policy-description" v-model="policyForm.description" label="Mô tả" sample-value="Ví dụ: Áp dụng cho sinh viên hệ chính quy" />
           <BaseCheckbox id="policy-active" v-model="policyForm.isActive" label="Đang áp dụng" />
         </div>
         <template #footer>

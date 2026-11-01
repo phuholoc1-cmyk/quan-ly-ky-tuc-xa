@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
@@ -9,15 +9,20 @@ import BaseForm from '@/components/base/BaseForm.vue'
 import BaseCheckbox from '@/components/base/BaseCheckbox.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
+import { apiErrorMessage } from '@/utils/apiError'
+import { useApiFeedback } from '@/composables/useApiFeedback'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const toast = useToast()
+const { feedback } = useApiFeedback()
 
 const email = ref('')
 const password = ref('')
 const rememberMe = ref(false)
 const localError = ref('')
+watch([email, password], () => { localError.value = ''; auth.error = '' })
 
 onMounted(() => {
   try {
@@ -92,9 +97,7 @@ async function submit() {
       router.push(auth.homePath)
     }, 600)
   } catch (err: unknown) {
-    const errorMsg =
-      (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-      'Không thể kết nối đến máy chủ hoặc sai thông tin đăng nhập.'
+    const errorMsg = apiErrorMessage(err, 'Chưa đăng nhập được. Hãy kiểm tra kết nối và thử lại.')
     localError.value = errorMsg
     toast.error(errorMsg, 'Đăng nhập thất bại')
   }
@@ -117,6 +120,7 @@ async function submit() {
       </div>
 
       <BaseForm labelled-by="login-title" @submit="submit">
+        <p v-if="route.query.sessionExpired === '1'" class="rounded-app-md border border-app-border bg-app-bg p-3 text-sm text-app-ink" role="status">Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.</p>
         <BaseField
           id="email"
           v-model="email"
@@ -156,7 +160,7 @@ async function submit() {
           </BaseButton>
         </div>
 
-        <p v-if="localError || auth.error" class="form-error" role="alert">
+        <p v-if="(localError || auth.error) && !feedback" class="form-error" role="alert">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />

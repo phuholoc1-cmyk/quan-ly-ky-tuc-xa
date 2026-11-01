@@ -162,7 +162,7 @@ public class AuthServiceImpl implements AuthService {
         }
         loginRateLimiter.reset(rateKey);
         TokenSession session = TokenSession.builder().id(UUID.randomUUID()).userId(user.getId())
-                .revoked(false).expiredAt(Instant.now().plus(7, ChronoUnit.DAYS)).build();
+                .revoked(false).expiredAt(Instant.now().plus(jwtTokenProvider.getRefreshTokenExpiration())).build();
         String refreshToken = jwtTokenProvider.generateRefreshToken(session.getId());
         session.setRefreshToken(refreshToken);
         tokenSessionRepository.save(session);
@@ -172,8 +172,15 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse refresh(String refreshToken) {
+        UUID sessionId;
+        try {
+            sessionId = jwtTokenProvider.getSessionId(refreshToken);
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException exception) {
+            throw new BusinessException(ErrorCode.TOKEN_EXPIRED);
+        }
         TokenSession session = tokenSessionRepository.findByRefreshToken(refreshToken)
                 .orElseThrow(() -> new BusinessException(ErrorCode.TOKEN_EXPIRED));
+        if (!session.getId().equals(sessionId)) throw new BusinessException(ErrorCode.INVALID_TOKEN);
         if (session.isRevoked()) throw new BusinessException(ErrorCode.TOKEN_REVOKED);
         if (session.getExpiredAt().isBefore(Instant.now())) throw new BusinessException(ErrorCode.TOKEN_EXPIRED);
         User user = userRepository.findById(session.getUserId())
@@ -225,7 +232,11 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logout(String accessToken, String refreshToken) {
-        tokenBlacklistService.revoke(accessToken, Duration.ofMinutes(15));
+        try {
+            tokenBlacklistService.revoke(accessToken, jwtTokenProvider.remainingValidity(accessToken));
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ignored) {
+            // Access token không hợp lệ hoặc đã hết hạn không cần đưa vào blacklist.
+        }
         tokenSessionRepository.findByRefreshToken(refreshToken).ifPresent(session -> {
             session.setRevoked(true);
             tokenSessionRepository.save(session);

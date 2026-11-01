@@ -4,6 +4,9 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
+import BaseField from '@/components/base/BaseField.vue'
+import BaseLabel from '@/components/base/BaseLabel.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
 import { useToast } from '@/composables/useToast'
 import { apiErrorMessage } from '@/utils/apiError'
 import { billingService, type Invoice, type Payment } from '@/services/billingService'
@@ -15,6 +18,22 @@ const payingId = ref('')
 const invoices = ref<Invoice[]>([])
 const payments = ref<Payment[]>([])
 const debt = computed(() => invoices.value.reduce((sum, item) => sum + Number(item.remainingAmount), 0))
+const invoiceStatus = ref('')
+const invoiceMonth = ref('')
+const paymentStatus = ref('')
+const paymentMethod = ref('')
+const paymentFrom = ref('')
+const paymentTo = ref('')
+const filteredInvoices = computed(() => invoices.value.filter((item) =>
+  (!invoiceStatus.value || item.status === invoiceStatus.value)
+  && (!invoiceMonth.value || item.billingPeriod.startsWith(invoiceMonth.value))))
+const filteredPayments = computed(() => payments.value.filter((item) => {
+  const date = item.paidAt || item.createdAt
+  return (!paymentStatus.value || item.status === paymentStatus.value)
+    && (!paymentMethod.value || item.method === paymentMethod.value)
+    && (!paymentFrom.value || date.slice(0, 10) >= paymentFrom.value)
+    && (!paymentTo.value || date.slice(0, 10) <= paymentTo.value)
+}))
 
 function money(value: number) { return new Intl.NumberFormat('vi-VN').format(Number(value || 0)) + ' đ' }
 function statusLabel(value: string) {
@@ -65,7 +84,11 @@ onMounted(load)
       <section v-else class="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
         <div class="grid content-start gap-4">
           <h2 class="text-xl font-bold text-app-ink">Lịch sử hóa đơn</h2>
-          <article v-for="item in invoices" :key="item.id" class="rounded-app-lg border border-app-border bg-app-surface p-5">
+          <BaseCard class="grid gap-4 !p-4 sm:grid-cols-2">
+            <div><BaseLabel for-id="my-invoice-status">Trạng thái</BaseLabel><BaseSelect id="my-invoice-status" v-model="invoiceStatus" :options="[{ value: '', label: 'Tất cả trạng thái' }, { value: 'ISSUED', label: 'Chưa thanh toán' }, { value: 'PARTIALLY_PAID', label: 'Thanh toán một phần' }, { value: 'PAID', label: 'Đã thanh toán' }, { value: 'OVERDUE', label: 'Quá hạn' }, { value: 'CANCELLED', label: 'Đã hủy' }]" /></div>
+            <BaseField id="my-invoice-month" v-model="invoiceMonth" label="Kỳ hóa đơn" type="month" />
+          </BaseCard>
+          <article v-for="item in filteredInvoices" :key="item.id" class="rounded-app-lg border border-app-border bg-app-surface p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div><strong class="text-app-ink">{{ item.invoiceCode }} · Phòng {{ item.roomNumber }}</strong><p class="mt-1 text-sm text-app-muted">{{ formatMonthVi(item.billingPeriod) }} · hạn {{ formatDateVi(item.dueDate) }}</p></div>
               <BaseBadge :tone="tone(item.status)">{{ statusLabel(item.status) }}</BaseBadge>
@@ -76,13 +99,19 @@ onMounted(load)
             </div>
             <div v-if="item.remainingAmount > 0 && item.status !== 'CANCELLED'" class="mt-4 flex justify-end"><BaseButton :loading="payingId === item.id" @click="payWithVnPay(item)">Thanh toán qua VNPay Sandbox</BaseButton></div>
           </article>
-          <p v-if="!invoices.length" class="rounded-app-lg border border-dashed border-app-border p-10 text-center text-app-muted">Bạn chưa có hóa đơn.</p>
+          <p v-if="!filteredInvoices.length" class="rounded-app-lg border border-dashed border-app-border p-10 text-center text-app-muted">Không có hóa đơn phù hợp bộ lọc.</p>
         </div>
 
         <div class="grid content-start gap-4">
           <h2 class="text-xl font-bold text-app-ink">Lịch sử thanh toán</h2>
-          <article v-for="item in payments" :key="item.id" class="rounded-app-lg border border-app-border bg-app-surface p-5"><div class="flex justify-between gap-3"><strong class="text-app-ink">{{ item.paymentCode }}</strong><BaseBadge :tone="tone(item.status)">{{ statusLabel(item.status) }}</BaseBadge></div><p class="mt-2 text-sm text-app-muted">{{ item.invoiceCode }} · {{ enumLabel(item.method) }}</p><p class="mt-3 text-xl font-bold text-app-ink">{{ money(item.amount) }}</p></article>
-          <p v-if="!payments.length" class="rounded-app-lg border border-dashed border-app-border p-8 text-center text-app-muted">Chưa có giao dịch.</p>
+          <BaseCard class="grid gap-4 !p-4 sm:grid-cols-2">
+            <div><BaseLabel for-id="my-payment-status">Trạng thái</BaseLabel><BaseSelect id="my-payment-status" v-model="paymentStatus" :options="[{ value: '', label: 'Tất cả trạng thái' }, { value: 'SUCCESS', label: 'Thành công' }, { value: 'PENDING', label: 'Đang xử lý' }, { value: 'FAILED', label: 'Thất bại' }, { value: 'CANCELLED', label: 'Đã hủy' }]" /></div>
+            <div><BaseLabel for-id="my-payment-method">Phương thức</BaseLabel><BaseSelect id="my-payment-method" v-model="paymentMethod" :options="[{ value: '', label: 'Tất cả phương thức' }, { value: 'VNPAY', label: 'VNPay' }, { value: 'CASH', label: 'Tiền mặt' }]" /></div>
+            <BaseField id="my-payment-from" v-model="paymentFrom" label="Từ ngày" type="date" />
+            <BaseField id="my-payment-to" v-model="paymentTo" label="Đến ngày" type="date" />
+          </BaseCard>
+          <article v-for="item in filteredPayments" :key="item.id" class="rounded-app-lg border border-app-border bg-app-surface p-5"><div class="flex justify-between gap-3"><strong class="text-app-ink">{{ item.paymentCode }}</strong><BaseBadge :tone="tone(item.status)">{{ statusLabel(item.status) }}</BaseBadge></div><p class="mt-2 text-sm text-app-muted">{{ item.invoiceCode }} · {{ enumLabel(item.method) }} · {{ formatDateVi(item.paidAt || item.createdAt) }}</p><p class="mt-3 text-xl font-bold text-app-ink">{{ money(item.amount) }}</p></article>
+          <p v-if="!filteredPayments.length" class="rounded-app-lg border border-dashed border-app-border p-8 text-center text-app-muted">Không có giao dịch phù hợp bộ lọc.</p>
         </div>
       </section>
     </main>

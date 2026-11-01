@@ -7,6 +7,7 @@ import BaseField from '@/components/base/BaseField.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import { apiErrorMessage } from '@/utils/apiError'
+import { showFormFeedback } from '@/composables/useApiFeedback'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,6 +18,10 @@ const form = reactive({ password: '', confirm: '' })
 
 async function submit() {
   if (form.password.length < 8 || form.password !== form.confirm) {
+    await showFormFeedback('Hãy kiểm tra hai ô mật khẩu trước khi tiếp tục.', {
+      ...(form.password.length < 8 ? { password: 'Mật khẩu mới cần ít nhất 8 ký tự.' } : {}),
+      ...(form.password !== form.confirm ? { confirmPassword: 'Mật khẩu xác nhận cần giống mật khẩu mới.' } : {}),
+    })
     toast.error('Mật khẩu cần ít nhất 8 ký tự và hai ô phải trùng nhau.')
     return
   }

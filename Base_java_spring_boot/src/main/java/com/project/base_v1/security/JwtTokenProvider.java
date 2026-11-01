@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 import java.util.Set;
@@ -17,13 +19,19 @@ public class JwtTokenProvider {
 
     Key key;
     long accessTokenExpiration;
+    Duration refreshTokenExpiration;
 
     public JwtTokenProvider(
             @Value("${jwt.secret}") String secret,
-            @Value("${jwt.access-token-expiration}") long expiration
+            @Value("${jwt.access-token-expiration}") long expiration,
+            @Value("${jwt.refresh-token-expiration}") Duration refreshTokenExpiration
     ) {
+        if (secret == null || secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT secret phải có ít nhất 32 byte");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes());
         this.accessTokenExpiration = expiration * 1000;
+        this.refreshTokenExpiration = refreshTokenExpiration;
     }
 
     public String generateAccessToken(UUID userId, String username, String role, Set<String> permissions) {
@@ -63,11 +71,27 @@ public class JwtTokenProvider {
     }
 
     public String generateRefreshToken(UUID sessionId) {
+        Date now = new Date();
         return Jwts.builder()
                 .setSubject(sessionId.toString())
-                .setIssuedAt(new Date())
+                .setIssuedAt(now)
+                .setExpiration(Date.from(now.toInstant().plus(refreshTokenExpiration)))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    public UUID getSessionId(String refreshToken) {
+        return UUID.fromString(validateToken(refreshToken).getBody().getSubject());
+    }
+
+    public Duration getRefreshTokenExpiration() {
+        return refreshTokenExpiration;
+    }
+
+    public Duration remainingValidity(String token) {
+        Instant expiry = validateToken(token).getBody().getExpiration().toInstant();
+        Duration remaining = Duration.between(Instant.now(), expiry);
+        return remaining.isNegative() || remaining.isZero() ? Duration.ofSeconds(1) : remaining;
     }
 
 }

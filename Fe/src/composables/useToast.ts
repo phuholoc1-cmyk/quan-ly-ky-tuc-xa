@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { useApiFeedback } from './useApiFeedback'
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info'
 
@@ -43,7 +44,14 @@ export function useToast() {
   }
 
   const success = (message: string, title: string = 'Thành công') => add(message, 'success', title)
-  const error = (message: string, title: string = 'Lỗi') => add(message, 'error', title, 6000)
+  const error = (message: string, title: string = 'Chưa thực hiện được') => {
+    // The persistent inline summary already announces this exact API failure.
+    // Avoid a second live alert and a toast covering the fields being corrected.
+    const { feedback } = useApiFeedback()
+    toasts.value = toasts.value.filter((toast) => toast.type !== 'info')
+    if (feedback.value?.message === message) return ''
+    return add(message, 'error', title, 8000)
+  }
   const warning = (message: string, title: string = 'Cảnh báo') => add(message, 'warning', title)
   const info = (message: string, title: string = 'Thông báo') => add(message, 'info', title)
 

@@ -86,6 +86,12 @@ public class BillingController {
         return ApiResponseSever.ok(billingService.generateInvoice(request));
     }
 
+    @PostMapping("/invoices/preview")
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
+    public ApiResponseSever<InvoicePreviewResponse> previewInvoice(@Valid @RequestBody GenerateInvoiceRequest request) {
+        return ApiResponseSever.ok(billingService.previewInvoice(request));
+    }
+
     @GetMapping("/invoices")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ApiResponseSever<Page<InvoiceResponse>> invoices(

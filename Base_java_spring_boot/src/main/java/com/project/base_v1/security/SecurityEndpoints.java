@@ -10,6 +10,8 @@ public final class SecurityEndpoints {
             "/uploads/**",
             "/payments/vnpay/callback",
             "/payments/vnpay/ipn",
+            "/actuator/health",
+            "/actuator/health/**",
             "/swagger-ui/**",
             "/v3/api-docs/**"
     };

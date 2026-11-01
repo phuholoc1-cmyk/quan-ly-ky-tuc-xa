@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { onBeforeUnmount, useId, watch } from 'vue'
+import BaseErrorSummary from './BaseErrorSummary.vue'
+import { clearApiFeedback } from '@/composables/useApiFeedback'
+
+const scopeId = `dialog-${useId()}`
 
 const props = withDefaults(
   defineProps<{
@@ -20,13 +24,15 @@ const emit = defineEmits<{
 function close() {
   emit('update:modelValue', false)
 }
+watch(() => props.modelValue, () => clearApiFeedback(scopeId))
+onBeforeUnmount(() => clearApiFeedback(scopeId))
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="modal-fade">
       <div v-if="modelValue" class="base-modal-backdrop" @click.self="close">
-        <div class="base-modal-card" :style="{ maxWidth: maxWidth }" role="dialog" aria-modal="true">
+        <div class="base-modal-card" :data-feedback-scope="scopeId" :style="{ maxWidth: maxWidth }" role="dialog" aria-modal="true">
           <div class="base-modal-header">
             <h3 v-if="title" class="base-modal-title">{{ title }}</h3>
             <slot name="header" />
@@ -38,6 +44,7 @@ function close() {
           </div>
 
           <div class="base-modal-body">
+            <BaseErrorSummary :scope-id="scopeId" />
             <slot />
           </div>
 

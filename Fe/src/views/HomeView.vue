@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
+import { apiErrorMessage } from '@/utils/apiError'
 import {
   facilityService,
   type FacilityOverviewStats,
@@ -169,10 +170,10 @@ async function loadHomeData() {
     publicRooms.value = roomResult.data ?? []
     overview.value = overviewResult.data ?? overview.value
     publicPolicies.value = policyResult.data ?? []
-  } catch {
+  } catch (cause) {
     publicRooms.value = []
     publicPolicies.value = []
-    homeDataError.value = 'Không thể tải dữ liệu phòng từ hệ thống. Vui lòng thử lại sau.'
+    homeDataError.value = apiErrorMessage(cause, 'Chưa tải được thông tin phòng. Hãy thử lại sau.')
   } finally {
     homeDataLoading.value = false
     if (statsInView.value) startCounting()

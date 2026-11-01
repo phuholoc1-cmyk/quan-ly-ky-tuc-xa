@@ -186,11 +186,30 @@ public class BillingServiceImpl implements BillingService {
     @Override
     @Transactional
     public InvoiceResponse generateInvoice(GenerateInvoiceRequest request) {
+        Invoice saved = invoiceRepository.save(buildInvoice(request, true));
+        auditLogService.log(currentUser().getId(), AuditAction.ISSUE_INVOICE.name());
+        return toInvoice(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public InvoicePreviewResponse previewInvoice(GenerateInvoiceRequest request) {
+        Invoice invoice = buildInvoice(request, false);
+        UserProfile profile = profileRepository.findById(invoice.getUser().getId()).orElse(null);
+        return new InvoicePreviewResponse(invoice.getContract().getId(), invoice.getContract().getContractCode(),
+                profile == null ? null : profile.getStudentCode(),
+                profile == null ? invoice.getUser().getUsername() : profile.getFullName(),
+                invoice.getContract().getAssignment().getBed().getRoom().getRoomNumber(),
+                invoice.getBillingPeriod(), invoice.getDueDate(), invoice.getSubtotal(), invoice.getDiscount(),
+                invoice.getFineAmount(), invoice.getTotalAmount(), toInvoiceItems(invoice));
+    }
+
+    private Invoice buildInvoice(GenerateInvoiceRequest request, boolean rejectDuplicate) {
         validatePeriod(request.billingPeriod());
         if (request.dueDate().isBefore(request.billingPeriod())) throw new BusinessException(ErrorCode.INVALID_BILLING_PERIOD);
         Contract contract = contractRepository.findById(request.contractId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.CONTRACT_NOT_FOUND));
-        if (invoiceRepository.existsByContractIdAndBillingPeriod(contract.getId(), request.billingPeriod())) {
+        if (rejectDuplicate && invoiceRepository.existsByContractIdAndBillingPeriod(contract.getId(), request.billingPeriod())) {
             throw new BusinessException(ErrorCode.INVOICE_ALREADY_EXISTS);
         }
         LocalDate periodStart = request.billingPeriod();
@@ -199,7 +218,7 @@ public class BillingServiceImpl implements BillingService {
         LocalDate stayEnd = contract.getEndDate().isBefore(periodEnd) ? contract.getEndDate() : periodEnd;
         if (stayEnd.isBefore(stayStart)) throw new BusinessException(ErrorCode.INVALID_BILLING_PERIOD);
 
-        Invoice invoice = Invoice.builder().id(UUID.randomUUID()).invoiceCode(nextInvoiceCode())
+        Invoice invoice = Invoice.builder().id(UUID.randomUUID()).invoiceCode(rejectDuplicate ? nextInvoiceCode() : "PREVIEW")
                 .user(contract.getUser()).contract(contract).billingPeriod(periodStart).dueDate(request.dueDate())
                 .discount(money(orZero(request.discount()))).fineAmount(money(orZero(request.fineAmount())))
                 .paidAmount(BigDecimal.ZERO).status(InvoiceStatus.ISSUED).issuedAt(Instant.now()).build();
@@ -228,9 +247,7 @@ public class BillingServiceImpl implements BillingService {
         }
         invoice.setSubtotal(money(subtotal));
         invoice.setTotalAmount(money(subtotal.add(invoice.getFineAmount()).subtract(invoice.getDiscount())));
-        Invoice saved = invoiceRepository.save(invoice);
-        auditLogService.log(currentUser().getId(), AuditAction.ISSUE_INVOICE.name());
-        return toInvoice(saved);
+        return invoice;
     }
 
     private void addUtilityItem(Invoice invoice, Room room, User user, UtilityType type,
@@ -311,16 +328,17 @@ public class BillingServiceImpl implements BillingService {
         if (isBlank(vnPayProperties.getTmnCode()) || isBlank(vnPayProperties.getSecretKey())) {
             throw new BusinessException(ErrorCode.VNPAY_NOT_CONFIGURED);
         }
-        Optional<Payment> duplicate = paymentRepository.findByIdempotencyKey(request.idempotencyKey());
-        if (duplicate.isPresent()) {
-            Payment payment = duplicate.get();
-            return new VnPayUrlResponse(payment.getId(), payment.getPaymentCode(), buildVnPayUrl(payment, ipAddress));
-        }
         Invoice invoice = invoiceRepository.findByIdForUpdate(request.invoiceId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVOICE_NOT_FOUND));
         User actor = currentUser();
         if (actor.getRole() == UserRole.USER && !invoice.getUser().getId().equals(actor.getId())) {
             throw new BusinessException(ErrorCode.ACCESS_DENIED);
+        }
+        Optional<Payment> duplicate = paymentRepository.findByIdempotencyKey(request.idempotencyKey());
+        if (duplicate.isPresent()) {
+            validateIdempotentRequest(duplicate.get(), request, PaymentMethod.VNPAY);
+            Payment payment = duplicate.get();
+            return new VnPayUrlResponse(payment.getId(), payment.getPaymentCode(), buildVnPayUrl(payment, ipAddress));
         }
         validatePaymentAmount(invoice, request.amount());
         Payment payment = paymentRepository.save(Payment.builder().id(UUID.randomUUID()).paymentCode(nextPaymentCode())
@@ -350,15 +368,26 @@ public class BillingServiceImpl implements BillingService {
     }
 
     private PaymentResponse createAndCompletePayment(CreatePaymentRequest request, PaymentMethod method, String externalRef) {
-        Optional<Payment> duplicate = paymentRepository.findByIdempotencyKey(request.idempotencyKey());
-        if (duplicate.isPresent()) return toPayment(duplicate.get());
         Invoice invoice = invoiceRepository.findByIdForUpdate(request.invoiceId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVOICE_NOT_FOUND));
+        Optional<Payment> duplicate = paymentRepository.findByIdempotencyKey(request.idempotencyKey());
+        if (duplicate.isPresent()) {
+            validateIdempotentRequest(duplicate.get(), request, method);
+            return toPayment(duplicate.get());
+        }
         validatePaymentAmount(invoice, request.amount());
         Payment payment = paymentRepository.save(Payment.builder().id(UUID.randomUUID()).paymentCode(nextPaymentCode())
                 .invoice(invoice).user(invoice.getUser()).amount(money(request.amount())).method(method)
                 .status(PaymentStatus.PENDING).idempotencyKey(request.idempotencyKey()).build());
         return completePayment(payment, externalRef);
+    }
+
+    private void validateIdempotentRequest(Payment payment, CreatePaymentRequest request, PaymentMethod method) {
+        if (!payment.getInvoice().getId().equals(request.invoiceId())
+                || payment.getAmount().compareTo(money(request.amount())) != 0
+                || payment.getMethod() != method) {
+            throw new BusinessException(ErrorCode.PAYMENT_IDEMPOTENCY_CONFLICT);
+        }
     }
 
     private PaymentResponse completePayment(Payment payment, String externalRef) {
@@ -496,14 +525,18 @@ public class BillingServiceImpl implements BillingService {
 
     private InvoiceResponse toInvoice(Invoice invoice) {
         UserProfile profile = profileRepository.findById(invoice.getUser().getId()).orElse(null);
-        List<InvoiceItemResponse> items = invoice.getItems().stream().map(item -> new InvoiceItemResponse(
-                item.getId(), item.getItemType(), item.getDescription(), item.getQuantity(), item.getUnitPrice(), item.getAmount())).toList();
+        List<InvoiceItemResponse> items = toInvoiceItems(invoice);
         return new InvoiceResponse(invoice.getId(), invoice.getInvoiceCode(), invoice.getUser().getId(),
                 profile == null ? null : profile.getStudentCode(), profile == null ? invoice.getUser().getUsername() : profile.getFullName(),
                 invoice.getContract().getId(), invoice.getContract().getContractCode(),
                 invoice.getContract().getAssignment().getBed().getRoom().getRoomNumber(), invoice.getBillingPeriod(), invoice.getDueDate(),
                 invoice.getSubtotal(), invoice.getDiscount(), invoice.getFineAmount(), invoice.getTotalAmount(), invoice.getPaidAmount(),
                 invoice.getTotalAmount().subtract(invoice.getPaidAmount()), invoice.getStatus(), items);
+    }
+
+    private List<InvoiceItemResponse> toInvoiceItems(Invoice invoice) {
+        return invoice.getItems().stream().map(item -> new InvoiceItemResponse(
+                item.getId(), item.getItemType(), item.getDescription(), item.getQuantity(), item.getUnitPrice(), item.getAmount())).toList();
     }
 
     private PaymentResponse toPayment(Payment payment) {

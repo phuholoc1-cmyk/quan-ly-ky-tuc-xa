@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import { billingService } from '@/services/billingService'
+import { apiErrorMessage } from '@/utils/apiError'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,8 +17,8 @@ onMounted(async () => {
     Object.entries(route.query).forEach(([key, value]) => { if (typeof value === 'string') params.set(key, value) })
     const payment = await billingService.finishVnPay(params)
     state.value = payment.status === 'SUCCESS' ? 'success' : 'error'
-    message.value = payment.status === 'SUCCESS' ? 'Thanh toán đã được ghi nhận thành công.' : 'Giao dịch chưa thành công.'
-  } catch { state.value = 'error'; message.value = 'Không thể xác minh giao dịch hoặc chữ ký không hợp lệ.' }
+    message.value = payment.status === 'SUCCESS' ? 'Thanh toán đã được ghi nhận thành công.' : 'Giao dịch chưa được xác nhận thành công. Hãy kiểm tra lịch sử thanh toán trước khi thực hiện lại.'
+  } catch (cause) { state.value = 'error'; message.value = apiErrorMessage(cause, 'Chưa xác minh được giao dịch. Hãy kiểm tra lịch sử thanh toán trước khi thực hiện lại.') }
 })
 </script>
 

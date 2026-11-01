@@ -1,40 +1,31 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
-import LoginView from '@/views/auth/LoginView.vue'
-import RegisterView from '@/views/auth/RegisterView.vue'
-import ForgotPasswordView from '@/views/auth/ForgotPasswordView.vue'
-import DashboardView from '@/views/dashboard/DashboardView.vue'
-import StudentRegistryView from '@/views/student/StudentRegistryView.vue'
-import FacilityManagementView from '@/views/facility/FacilityManagementView.vue'
-import UserPortalView from '@/views/portal/UserPortalView.vue'
-import RegistrationManagementView from '@/views/registration/RegistrationManagementView.vue'
-import ContractManagementView from '@/views/contract/ContractManagementView.vue'
-import BillingManagementView from '@/views/billing/BillingManagementView.vue'
-import MyBillingView from '@/views/billing/MyBillingView.vue'
-import VnPayReturnView from '@/views/billing/VnPayReturnView.vue'
-import VerifyEmailView from '@/views/auth/VerifyEmailView.vue'
-import ResetPasswordView from '@/views/auth/ResetPasswordView.vue'
 import { homePathForRole, parseJwt } from '@/utils/jwt'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: HomeView, meta: { public: true } },
+    { path: '/', component: () => import('@/views/HomeView.vue'), meta: { public: true } },
     { path: '/home', redirect: '/' },
-    { path: '/login', component: LoginView, meta: { guestOnly: true } },
-    { path: '/register', component: RegisterView, meta: { guestOnly: true } },
-    { path: '/forgot-password', component: ForgotPasswordView, meta: { guestOnly: true } },
-    { path: '/verify-email', component: VerifyEmailView, meta: { public: true } },
-    { path: '/reset-password', component: ResetPasswordView, meta: { public: true } },
-    { path: '/payment/vnpay-return', component: VnPayReturnView, meta: { public: true } },
-    { path: '/portal', component: UserPortalView, meta: { requiresAuth: true, roles: ['USER'] } },
-    { path: '/my-billing', component: MyBillingView, meta: { requiresAuth: true, roles: ['USER'] } },
-    { path: '/dashboard', component: DashboardView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
-    { path: '/students', component: StudentRegistryView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
-    { path: '/facilities', component: FacilityManagementView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
-    { path: '/registrations', component: RegistrationManagementView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
-    { path: '/contracts', component: ContractManagementView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
-    { path: '/billing', component: BillingManagementView, meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/login', component: () => import('@/views/auth/LoginView.vue'), meta: { guestOnly: true } },
+    { path: '/register', component: () => import('@/views/auth/RegisterView.vue'), meta: { guestOnly: true } },
+    { path: '/forgot-password', component: () => import('@/views/auth/ForgotPasswordView.vue'), meta: { guestOnly: true } },
+    { path: '/verify-email', component: () => import('@/views/auth/VerifyEmailView.vue'), meta: { public: true } },
+    { path: '/reset-password', component: () => import('@/views/auth/ResetPasswordView.vue'), meta: { public: true } },
+    { path: '/payment/vnpay-return', component: () => import('@/views/billing/VnPayReturnView.vue'), meta: { public: true } },
+    { path: '/portal', component: () => import('@/views/portal/UserPortalView.vue'), meta: { requiresAuth: true, roles: ['USER'] } },
+    { path: '/my-billing', component: () => import('@/views/billing/MyBillingView.vue'), meta: { requiresAuth: true, roles: ['USER'] } },
+    { path: '/requests', component: () => import('@/views/operations/SupportRequestView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF', 'USER'] } },
+    { path: '/operations', component: () => import('@/views/operations/DormitoryOperationsView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF', 'USER'] } },
+    { path: '/notifications', component: () => import('@/views/operations/NotificationCenterView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF', 'USER'] } },
+    { path: '/dashboard', component: () => import('@/views/dashboard/DashboardView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/students', component: () => import('@/views/student/StudentRegistryView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/facilities', component: () => import('@/views/facility/FacilityManagementView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/registrations', component: () => import('@/views/registration/RegistrationManagementView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/contracts', component: () => import('@/views/contract/ContractManagementView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/electricity', component: () => import('@/views/billing/ElectricityManagementView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/utilities', redirect: '/electricity' },
+    { path: '/billing', component: () => import('@/views/billing/BillingManagementView.vue'), meta: { requiresAuth: true, roles: ['ADMIN', 'STAFF'] } },
+    { path: '/audit-logs', component: () => import('@/views/admin/AuditLogView.vue'), meta: { requiresAuth: true, roles: ['ADMIN'] } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

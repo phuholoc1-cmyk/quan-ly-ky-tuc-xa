@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -8,15 +8,19 @@ import BaseField from '@/components/base/BaseField.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
+import { apiErrorMessage } from '@/utils/apiError'
+import { useApiFeedback } from '@/composables/useApiFeedback'
 
 const auth = useAuthStore()
 const router = useRouter()
 const toast = useToast()
+const { feedback } = useApiFeedback()
 
 const email = ref('')
 const message = ref('')
 const error = ref('')
 const loading = ref(false)
+watch(email, () => { error.value = '' })
 
 async function submit() {
   error.value = ''
@@ -35,9 +39,7 @@ async function submit() {
     message.value = response.message || 'Đã gửi hướng dẫn khôi phục mật khẩu vào hòm thư của bạn.'
     toast.success(message.value, 'Đã gửi thành công')
   } catch (cause: unknown) {
-    const errorMsg =
-      (cause as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-      'Không thể gửi yêu cầu đặt lại mật khẩu. Vui lòng kiểm tra lại email.'
+    const errorMsg = apiErrorMessage(cause, 'Chưa gửi được yêu cầu đặt lại mật khẩu. Hãy thử lại sau.')
     error.value = errorMsg
     toast.error(errorMsg, 'Lỗi khôi phục')
   } finally {
@@ -80,7 +82,7 @@ async function submit() {
           {{ message }}
         </p>
 
-        <p v-if="error" class="form-error" role="alert">
+        <p v-if="error && !feedback" class="form-error" role="alert">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />

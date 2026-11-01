@@ -14,6 +14,7 @@ import {
   type StudentImportPreview,
 } from '@/services/studentRegistry'
 import { useToast } from '@/composables/useToast'
+import { apiErrorMessage } from '@/utils/apiError'
 
 const toast = useToast()
 
@@ -60,13 +61,13 @@ async function fetchStudents() {
       inactiveCount.value = students.value.filter((s) => s.status === 'INACTIVE').length
       registeredCount.value = students.value.filter((s) => s.hasRegisteredAccount).length
     }
-  } catch {
+  } catch (cause) {
     students.value = []
     totalStudents.value = 0
     activeCount.value = 0
     inactiveCount.value = 0
     registeredCount.value = 0
-    loadError.value = 'Không thể tải dữ liệu sinh viên từ máy chủ. Hãy kiểm tra backend hoặc đăng nhập lại.'
+    loadError.value = apiErrorMessage(cause, 'Chưa tải được danh sách sinh viên. Hãy thử tải lại sau.')
   } finally {
     loading.value = false
   }
@@ -94,9 +95,7 @@ async function handlePreview() {
     importStep.value = 'preview'
     toast.success('Kiểm tra file hoàn tất! Vui lòng rà soát dữ liệu.')
   } catch (err: unknown) {
-    const msg =
-      (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-      'Không thể đọc file Excel/CSV. Vui lòng kiểm tra lại cấu trúc tiêu đề.'
+    const msg = apiErrorMessage(err, 'Chưa đọc được tệp Excel hoặc CSV. Hãy kiểm tra lại cấu trúc tiêu đề.')
     toast.error(msg, 'Lỗi đọc file')
   } finally {
     previewLoading.value = false
@@ -123,10 +122,8 @@ async function handleConfirmImport() {
     )
     fetchStudents()
   } catch (err: unknown) {
-    const msg =
-      (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-      'Có lỗi xảy ra trong quá trình lưu dữ liệu.'
-    toast.error(msg, 'Lỗi import')
+    const msg = apiErrorMessage(err, 'Chưa lưu được danh sách sinh viên. Hãy giữ tệp đã chọn và thử lại sau.')
+    toast.error(msg, 'Chưa nhập được danh sách')
   } finally {
     confirmLoading.value = false
   }
@@ -172,10 +169,8 @@ async function toggleStudentStatus(student: StudentRegistryItem) {
       inactiveCount.value++
       toast.info(`Đã tạm dừng sinh viên ${student.studentCode}.`)
     }
-  } catch {
-    // Local mock toggle if backend offline
-    student.status = nextStatus
-    toast.info(`Cập nhật trạng thái ${student.studentCode} thành ${nextStatus}.`)
+  } catch (cause) {
+    toast.error(apiErrorMessage(cause, 'Chưa đổi được trạng thái sinh viên. Trạng thái hiện tại được giữ nguyên.'))
   }
 }
 

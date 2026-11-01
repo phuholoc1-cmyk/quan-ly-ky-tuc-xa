@@ -276,7 +276,12 @@ h1, h2, h3 {
 
 .base-input::placeholder {
   color: var(--color-muted);
-  opacity: 0.75;
+  font-weight: 450;
+  opacity: 0.62;
+}
+
+.base-input:focus::placeholder {
+  opacity: 0.48;
 }
 
 .base-input:focus {
@@ -311,6 +316,31 @@ h1, h2, h3 {
   line-height: 1.4;
   margin-top: 0.35rem;
 }
+
+.api-error-summary {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.api-error-summary h2 { color: var(--color-danger); }
+.api-error-summary--floating {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 10000;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: 65vh;
+  overflow-y: auto;
+  margin: 0;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
+}
+.base-select__arrow--error { top: calc(var(--component-input-height) / 2); }
 
 .form-success {
   align-items: center;
@@ -348,6 +378,11 @@ h1, h2, h3 {
   outline: 0;
 }
 
+.base-select[aria-invalid="true"],
+.base-file-input__dropzone.base-input--invalid {
+  border-color: var(--color-danger);
+}
+
 .base-select__arrow {
   color: var(--color-muted);
   pointer-events: none;
@@ -367,6 +402,11 @@ h1, h2, h3 {
   position: absolute;
   width: 0;
   height: 0;
+}
+
+.base-file-input__native:focus-visible + .base-file-input__dropzone {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .base-file-input__dropzone {

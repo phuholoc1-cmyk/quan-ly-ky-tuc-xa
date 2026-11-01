@@ -8,6 +8,9 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
+import org.springframework.cache.Cache;
+import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,12 +23,14 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 @Configuration
 @EnableCaching
 @RequiredArgsConstructor
 @EnableConfigurationProperties(CacheProperties.class)
-public class CacheConfig {
+@Slf4j
+public class CacheConfig implements CachingConfigurer {
 
     private final CacheProperties cacheProperties;
 
@@ -72,5 +77,18 @@ public class CacheConfig {
                 .withInitialCacheConfigurations(cacheConfigs)
                 .transactionAware()
                 .build();
+    }
+
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return new CacheErrorHandler() {
+            @Override public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) { warn(exception, cache, key); }
+            @Override public void handleCachePutError(RuntimeException exception, Cache cache, Object key, Object value) { warn(exception, cache, key); }
+            @Override public void handleCacheEvictError(RuntimeException exception, Cache cache, Object key) { warn(exception, cache, key); }
+            @Override public void handleCacheClearError(RuntimeException exception, Cache cache) { warn(exception, cache, "*"); }
+            private void warn(RuntimeException exception, Cache cache, Object key) {
+                log.warn("Bỏ qua lỗi cache {} với key {} để tiếp tục dùng PostgreSQL: {}", cache.getName(), key, exception.getMessage());
+            }
+        };
     }
 }

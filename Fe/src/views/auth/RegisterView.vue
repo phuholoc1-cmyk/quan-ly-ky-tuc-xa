@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -8,10 +8,13 @@ import BaseField from '@/components/base/BaseField.vue'
 import BaseForm from '@/components/base/BaseForm.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
+import { apiErrorMessage } from '@/utils/apiError'
+import { showFormFeedback, useApiFeedback } from '@/composables/useApiFeedback'
 
 const auth = useAuthStore()
 const router = useRouter()
 const toast = useToast()
+const { feedback } = useApiFeedback()
 
 const studentCode = ref('')
 const fullName = ref('')
@@ -22,6 +25,7 @@ const confirmPassword = ref('')
 const message = ref('')
 const error = ref('')
 const submitting = ref(false)
+watch([studentCode, fullName, email, phone, password, confirmPassword], () => { error.value = '' })
 
 async function submit() {
   error.value = ''
@@ -35,12 +39,14 @@ async function submit() {
 
   if (password.value !== confirmPassword.value) {
     error.value = 'Mật khẩu xác nhận không khớp. Vui lòng kiểm tra lại.'
+    await showFormFeedback(error.value, { confirmPassword: 'Mật khẩu xác nhận cần giống mật khẩu ở ô phía trên.' })
     toast.warning(error.value, 'Mật khẩu không khớp')
     return
   }
 
   if (password.value.length < 8) {
     error.value = 'Mật khẩu phải chứa ít nhất 8 ký tự.'
+    await showFormFeedback(error.value, { password: error.value })
     toast.warning(error.value, 'Mật khẩu quá ngắn')
     return
   }
@@ -62,9 +68,7 @@ async function submit() {
       router.push('/login')
     }, 2000)
   } catch (cause: unknown) {
-    const errorMsg =
-      (cause as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-      'Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.'
+    const errorMsg = apiErrorMessage(cause, 'Chưa đăng ký được tài khoản. Hãy thử lại sau.')
     error.value = errorMsg
     toast.error(errorMsg, 'Từ chối đăng ký')
   } finally {
@@ -172,7 +176,7 @@ async function submit() {
           {{ message }}
         </p>
 
-        <p v-if="error" class="form-error" role="alert">
+        <p v-if="error && !feedback" class="form-error" role="alert">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />

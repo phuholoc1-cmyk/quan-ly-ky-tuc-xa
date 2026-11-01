@@ -1,8 +1,6 @@
 package com.project.base_v1.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,9 +26,28 @@ public class AuditLog {
     @Id
     UUID id;
 
+    @Column(name = "user_id")
     UUID userId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    User user;
+
     String action;
+
+    String entityType;
+
+    UUID entityId;
+
+    @Column(columnDefinition = "TEXT")
+    String oldValue;
+
+    @Column(columnDefinition = "TEXT")
+    String newValue;
+
+    String ipAddress;
+
+    String userAgent;
 
     @CreationTimestamp
     Instant createdAt;

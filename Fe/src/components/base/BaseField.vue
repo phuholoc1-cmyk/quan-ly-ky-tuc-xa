@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import BaseInput from './BaseInput.vue'
 import BaseLabel from './BaseLabel.vue'
+import { useFieldFeedback } from '@/composables/useApiFeedback'
 
 const props = withDefaults(defineProps<{
   id: string
@@ -9,22 +10,45 @@ const props = withDefaults(defineProps<{
   modelValue: string
   type?: string
   placeholder?: string
+  sampleValue?: string
   autocomplete?: string
   error?: string
   required?: boolean
   showToggle?: boolean
   disabled?: boolean
-}>(), { type: 'text', placeholder: '', autocomplete: 'off', error: '', required: false, showToggle: false, disabled: false })
+  defaultZero?: boolean
+  restoreZeroOnBlur?: boolean
+}>(), {
+  type: 'text',
+  placeholder: '',
+  sampleValue: '',
+  autocomplete: 'off',
+  error: '',
+  required: false,
+  showToggle: false,
+  disabled: false,
+  defaultZero: true,
+  restoreZeroOnBlur: true,
+})
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const passwordVisible = ref(false)
+const serverError = useFieldFeedback(() => props.id)
+const effectiveError = computed(() => props.error || serverError.value)
 
 const effectiveType = computed(() => {
   if (props.type === 'password' && props.showToggle) {
     return passwordVisible.value ? 'text' : 'password'
   }
   return props.type
+})
+
+const describedBy = computed(() => {
+  const ids = []
+  if (props.type === 'number' && props.defaultZero) ids.push(`${props.id}-number-hint`)
+  if (effectiveError.value) ids.push(`${props.id}-error`)
+  return ids.length ? ids.join(' ') : undefined
 })
 </script>
 
@@ -37,9 +61,15 @@ const effectiveType = computed(() => {
         :model-value="modelValue"
         :type="effectiveType"
         :placeholder="placeholder"
+        :sample-value="sampleValue"
         :autocomplete="autocomplete"
-        :invalid="Boolean(error)"
+        :invalid="Boolean(effectiveError)"
+        :show-feedback="false"
         :disabled="disabled"
+        :required="required"
+        :described-by="describedBy"
+        :default-zero="defaultZero"
+        :restore-zero-on-blur="restoreZeroOnBlur"
         :style="showToggle && type === 'password' ? 'padding-right: 3rem' : ''"
         @update:model-value="emit('update:modelValue', $event)"
       />
@@ -63,6 +93,9 @@ const effectiveType = computed(() => {
         </svg>
       </button>
     </div>
-    <span v-if="error" class="base-field__error" role="alert">{{ error }}</span>
+    <span v-if="type === 'number' && defaultZero" :id="`${id}-number-hint`" class="sr-only">
+      Giá trị mặc định là 0 và sẽ được xóa khi ô nhận tiêu điểm.
+    </span>
+    <span v-if="effectiveError" :id="`${id}-error`" class="base-field__error">{{ effectiveError }}</span>
   </div>
 </template>

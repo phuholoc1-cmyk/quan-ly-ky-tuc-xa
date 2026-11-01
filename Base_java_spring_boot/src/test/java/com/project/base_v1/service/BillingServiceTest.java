@@ -5,6 +5,7 @@ import com.project.base_v1.dto.request.billing.CreateMeterReadingRequest;
 import com.project.base_v1.dto.request.billing.CreatePaymentRequest;
 import com.project.base_v1.dto.request.billing.GenerateInvoiceRequest;
 import com.project.base_v1.dto.response.billing.InvoiceResponse;
+import com.project.base_v1.dto.response.billing.InvoicePreviewResponse;
 import com.project.base_v1.dto.response.billing.VnPayUrlResponse;
 import com.project.base_v1.entity.*;
 import com.project.base_v1.enums.*;
@@ -129,9 +130,14 @@ class BillingServiceTest {
         when(userRepository.findByUsername("staff")).thenReturn(Optional.of(staff));
         when(profileRepository.findById(student.getId())).thenReturn(Optional.empty());
 
-        InvoiceResponse response = service().generateInvoice(new GenerateInvoiceRequest(
+        GenerateInvoiceRequest request = new GenerateInvoiceRequest(
                 contract.getId(), period, LocalDate.of(2026, 10, 10),
-                new BigDecimal("100000"), new BigDecimal("20000"), new BigDecimal("50000")));
+                new BigDecimal("100000"), new BigDecimal("20000"), new BigDecimal("50000"));
+        InvoicePreviewResponse preview = service().previewInvoice(request);
+        assertEquals(new BigDecimal("730000.00"), preview.totalAmount());
+        verify(invoiceRepository, never()).save(any());
+
+        InvoiceResponse response = service().generateInvoice(request);
 
         assertEquals(new BigDecimal("700000.00"), response.subtotal());
         assertEquals(new BigDecimal("730000.00"), response.totalAmount());

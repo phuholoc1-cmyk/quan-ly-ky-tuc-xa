@@ -107,6 +107,12 @@ public enum ErrorCode {
     INVALID_METER_READING(400041, HttpStatus.BAD_REQUEST, "Chỉ số công tơ không hợp lệ"),
     INVOICE_IMMUTABLE(400042, HttpStatus.BAD_REQUEST, "Hóa đơn đã thanh toán hoặc hủy không thể thay đổi"),
     PAYMENT_AMOUNT_INVALID(400043, HttpStatus.BAD_REQUEST, "Số tiền thanh toán không hợp lệ"),
+    REQUEST_ATTACHMENT_INVALID(400050, HttpStatus.BAD_REQUEST, "Tệp đính kèm không hợp lệ; chỉ chấp nhận JPG, PNG hoặc PDF tối đa 5 MB"),
+    INVALID_REQUEST_TRANSITION(400051, HttpStatus.BAD_REQUEST, "Chuyển trạng thái yêu cầu không hợp lệ"),
+    INVALID_TRANSFER_TRANSITION(400052, HttpStatus.BAD_REQUEST, "Chuyển trạng thái yêu cầu chuyển phòng không hợp lệ"),
+    INVALID_RETURN_TRANSITION(400053, HttpStatus.BAD_REQUEST, "Chuyển trạng thái yêu cầu trả phòng không hợp lệ"),
+    INVALID_VIOLATION_TRANSITION(400054, HttpStatus.BAD_REQUEST, "Chuyển trạng thái vi phạm không hợp lệ"),
+    INVALID_REPORT_RANGE(400055, HttpStatus.BAD_REQUEST, "Khoảng thời gian báo cáo không hợp lệ"),
     VNPAY_SIGNATURE_INVALID(400044, HttpStatus.BAD_REQUEST, "Chữ ký VNPay không hợp lệ"),
     VNPAY_NOT_CONFIGURED(400045, HttpStatus.BAD_REQUEST, "VNPay chưa được cấu hình"),
     METER_READING_LOCKED(400046, HttpStatus.BAD_REQUEST, "Chỉ được sửa chỉ số mới nhất và chưa phát hành hóa đơn"),
@@ -289,6 +295,13 @@ public enum ErrorCode {
     TARIFF_NOT_FOUND(404041, HttpStatus.NOT_FOUND, "Không tìm thấy đơn giá hiệu lực"),
     INVOICE_NOT_FOUND(404042, HttpStatus.NOT_FOUND, "Không tìm thấy hóa đơn"),
     PAYMENT_NOT_FOUND(404043, HttpStatus.NOT_FOUND, "Không tìm thấy giao dịch thanh toán"),
+    REQUEST_TYPE_NOT_FOUND(404050, HttpStatus.NOT_FOUND, "Không tìm thấy loại yêu cầu"),
+    SUPPORT_REQUEST_NOT_FOUND(404051, HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu"),
+    REQUEST_ATTACHMENT_NOT_FOUND(404052, HttpStatus.NOT_FOUND, "Không tìm thấy tệp đính kèm"),
+    TRANSFER_REQUEST_NOT_FOUND(404053, HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu chuyển phòng"),
+    RETURN_REQUEST_NOT_FOUND(404054, HttpStatus.NOT_FOUND, "Không tìm thấy yêu cầu trả phòng"),
+    VIOLATION_NOT_FOUND(404055, HttpStatus.NOT_FOUND, "Không tìm thấy biên bản vi phạm"),
+    NOTIFICATION_NOT_FOUND(404056, HttpStatus.NOT_FOUND, "Không tìm thấy thông báo"),
 
     // ============================================================
     // 405xxx - METHOD NOT ALLOWED
@@ -391,6 +404,9 @@ public enum ErrorCode {
     METER_READING_ALREADY_EXISTS(409041, HttpStatus.CONFLICT, "Công tơ đã có chỉ số trong kỳ này"),
     INVOICE_ALREADY_EXISTS(409042, HttpStatus.CONFLICT, "Hợp đồng đã có hóa đơn trong kỳ này"),
     PAYMENT_OVERPAYMENT(409043, HttpStatus.CONFLICT, "Số tiền thanh toán vượt quá công nợ còn lại"),
+    PAYMENT_IDEMPOTENCY_CONFLICT(409044, HttpStatus.CONFLICT, "Mã chống trùng đã được dùng cho một yêu cầu thanh toán khác"),
+    ACTIVE_TRANSFER_REQUEST_EXISTS(409050, HttpStatus.CONFLICT, "Bạn đã có yêu cầu chuyển phòng đang chờ xử lý"),
+    ACTIVE_RETURN_REQUEST_EXISTS(409051, HttpStatus.CONFLICT, "Bạn đã có yêu cầu trả phòng đang xử lý"),
 
     // ============================================================
     // 415xxx - UNSUPPORTED MEDIA TYPE

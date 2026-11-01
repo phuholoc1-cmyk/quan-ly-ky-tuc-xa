@@ -107,7 +107,9 @@ async function openAssign(item: Registration) {
 
 async function loadBeds() {
   assignment.bedId = ''
-  beds.value = assignment.roomId ? await registrationService.beds(assignment.roomId) : []
+  beds.value = []
+  try { beds.value = assignment.roomId ? await registrationService.beds(assignment.roomId) : [] }
+  catch (cause) { toast.error(apiErrorMessage(cause, 'Chưa tải được giường của phòng này. Hãy chọn lại phòng hoặc thử lại sau.')) }
 }
 
 async function assign() {

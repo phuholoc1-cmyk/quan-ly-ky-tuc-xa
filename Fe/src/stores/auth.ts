@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { api } from '@/services/api'
 import { homePathForRole, parseJwt } from '@/utils/jwt'
+import { apiErrorMessage } from '@/utils/apiError'
 
 type LoginResponse = {
   accessToken: string
@@ -92,9 +93,7 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('ktx.refreshToken', refreshToken.value)
       await loadSession().catch(() => undefined)
     } catch (cause: unknown) {
-      const responseMessage = (cause as { response?: { data?: { error?: { message?: string } } } })
-        .response?.data?.error?.message
-      error.value = responseMessage || 'Không thể đăng nhập. Kiểm tra API hoặc thông tin tài khoản.'
+      error.value = apiErrorMessage(cause, 'Chưa đăng nhập được. Hãy kiểm tra kết nối và thử lại.')
       throw cause
     } finally {
       loading.value = false
